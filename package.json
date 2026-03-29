@@ -1,0 +1,16 @@
+{
+  "name": "short-circuit-webapp",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/backend",
+    "apps/frontend"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @sc/backend & npm run dev -w @sc/frontend",
+    "dev:backend": "npm run dev -w @sc/backend",
+    "dev:frontend": "npm run dev -w @sc/frontend",
+    "build": "npm run build -w @sc/backend && npm run build -w @sc/frontend",
+    "test": "npm run test -w @sc/backend && npm run test -w @sc/frontend"
+  }
+}

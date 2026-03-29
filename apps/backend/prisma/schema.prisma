@@ -1,0 +1,139 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = env("DB_PROVIDER")
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime  @default(now())
+  projects     Project[]
+}
+
+model Project {
+  id             String           @id @default(cuid())
+  userId         String
+  name           String
+  client         String?
+  technicalLead  String?
+  company        String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  user           User             @relation(fields: [userId], references: [id])
+  versions       ProjectVersion[]
+  segments       Segment[]
+  settings       CalculationSettings?
+  reports        Report[]
+}
+
+model ProjectVersion {
+  id          String   @id @default(cuid())
+  projectId   String
+  version     Int
+  description String?
+  createdAt   DateTime @default(now())
+  project     Project  @relation(fields: [projectId], references: [id])
+}
+
+model Segment {
+  id                 String   @id @default(cuid())
+  projectId          String
+  number             Int
+  description        String
+  lengthM            Float
+  phaseSectionMm2    Float
+  neutralSectionMm2  Float?
+  peSectionMm2       Float?
+  materialId         String?
+  insulationTypeId   String?
+  protectiveDeviceId String?
+  createdAt          DateTime @default(now())
+  project            Project  @relation(fields: [projectId], references: [id])
+}
+
+model CalculationSettings {
+  id                   String  @id @default(cuid())
+  projectId            String  @unique
+  nominalVoltage       Float
+  frequencyHz          Float
+  systemType           String
+  groundingType        String
+  shortCircuitMode     String
+  kappaCriteria        String
+  defaultOperatingTime Float
+  project              Project @relation(fields: [projectId], references: [id])
+}
+
+model ConductorMaterial {
+  id        String  @id @default(cuid())
+  name      String  @unique
+  rho20     Float
+  alpha     Float
+  kFactor   Float
+}
+
+model InsulationType {
+  id      String @id @default(cuid())
+  name    String @unique
+  maxTemp Float
+}
+
+model ImpedanceReference {
+  id            String @id @default(cuid())
+  sectionMm2    Float
+  material      String
+  insulation    String
+  rOhmPerKm     Float
+  xOhmPerKm     Float
+}
+
+model ProtectiveDevice {
+  id                String  @id @default(cuid())
+  manufacturer      String
+  model             String
+  curve             String
+  inA               Float
+  icnA              Float
+  magneticRangeMinA Float?
+  magneticRangeMaxA Float?
+}
+
+model FuseDevice {
+  id           String @id @default(cuid())
+  manufacturer String
+  model        String
+  ratedCurrent Float
+  breakingKA   Float
+}
+
+model NormativeCriteria {
+  id          String @id @default(cuid())
+  code        String @unique
+  description String
+  value       Float
+}
+
+model UtilityCriteria {
+  id          String @id @default(cuid())
+  utilityName String
+  code        String
+  description String
+  value       Float
+}
+
+model Report {
+  id          String   @id @default(cuid())
+  projectId   String
+  version     Int
+  title       String
+  generatedAt DateTime @default(now())
+  htmlPath    String?
+  pdfPath     String?
+  project     Project  @relation(fields: [projectId], references: [id])
+}
