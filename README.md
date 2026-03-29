@@ -1,97 +1,49 @@
 # Aplicação Web de Curto-Circuito em Baixa Tensão
 
-Base full stack para análise de curto-circuito BT com foco em engenharia elétrica, pronta para evolução incremental conforme milestones.
+Aplicação full stack para estudos de curto-circuito BT com método das impedâncias cumulativas, persistência de projetos, trechos, importação Excel e relatório HTML.
 
 ## Stack
+- Frontend: React + TypeScript + Vite + Tailwind + React Hook Form + Zod + Recharts + Zustand
+- Backend: Node.js + TypeScript + Express modular + Prisma + JWT
+- Banco: PostgreSQL (principal) / SQLite (local opcional)
 
-- **Frontend:** React, TypeScript, Vite, Tailwind, React Router, React Hook Form, Zod, Recharts, Zustand
-- **Backend:** Node.js, TypeScript, Express modular, Prisma ORM, JWT
-- **Banco:** PostgreSQL (principal) e SQLite (local opcional)
-- **Infra:** Docker + docker-compose
-- **Testes:** Vitest (backend e frontend)
+## Funcionalidades implementadas
+- Autenticação JWT (registro/login)
+- CRUD de projetos (com configuração de cálculo inicial)
+- CRUD de trechos por projeto
+- Cálculo por impedâncias cumulativas (Ik3, Ik1, kappa, Ip, I²t e verificações)
+- Visualização de resultados com tabela e gráfico
+- Relatório técnico HTML
+- Importação Excel com preview (SheetJS/xlsx)
 
-## Estrutura
-
-```txt
-apps/
-  backend/
-    prisma/
-      schema.prisma
-      seed.ts
-    src/
-      modules/
-        auth/
-        projects/
-        technical-base/
-        calculations/
-        imports/
-  frontend/
-    src/
-      components/layout/
-      features/
-      routes/
-```
-
-## Como rodar localmente
-
-1. Copie variáveis:
-
+## Como rodar
 ```bash
 cp .env.example .env
-```
-
-2. Instale dependências:
-
-```bash
 npm install
-```
-
-3. Suba PostgreSQL:
-
-```bash
 docker compose up -d db
-```
-
-4. Configure Prisma:
-
-```bash
 cd apps/backend
 export DB_PROVIDER=postgresql
 npx prisma generate
 npx prisma migrate dev --name init
 npm run prisma:seed
-```
-
-5. Rode aplicação:
-
-```bash
 cd /workspace/Codigo-VBA
 npm run dev
 ```
 
-- Frontend: `http://localhost:5173`
-- Backend: `http://localhost:3001/api/health`
+Acesse:
+- Frontend: http://localhost:5173
+- Backend: http://localhost:3001/api/health
 
-## Entidades do domínio modeladas
+## Fluxo de uso (MVP)
+1. Acesse `/login` e registre um usuário.
+2. Crie um projeto em `/projects`.
+3. Adicione trechos padrão no projeto.
+4. Veja cálculos e conformidade em `/results`.
+5. Gere o relatório em `/report`.
+6. Teste importação em `/import`.
 
-- User
-- Project
-- ProjectVersion
-- Segment
-- CalculationSettings
-- ConductorMaterial
-- InsulationType
-- ImpedanceReference
-- ProtectiveDevice
-- FuseDevice
-- NormativeCriteria
-- UtilityCriteria
-- Report
-
-## Status atual
-
-- ✅ Fundação do projeto (Milestone 1)
-- ✅ Modelagem inicial de domínio + seed (Milestone 2 - base)
-- ✅ Base do motor de cálculo desacoplado com teste (Milestone 4 - base)
-- ✅ Módulo inicial de importação Excel (Milestone 7 - base)
-- ⏳ Próximos passos: CRUD completo, telas avançadas, relatório PDF completo, integração total frontend/backend.
+## Testes
+- Backend cálculo:
+```bash
+npm run -w @sc/backend test
+```

@@ -6,10 +6,24 @@ import { TechnicalBasePage } from '../features/technical-base/TechnicalBasePage'
 import { ResultsPage } from '../features/results/ResultsPage';
 import { ReportPage } from '../features/report/ReportPage';
 import { ImportPage } from '../features/import/ImportPage';
+import { LoginPage } from '../features/login/LoginPage';
+import { useAuthStore } from '../store/authStore';
+
+const Protected = ({ children }: { children: JSX.Element }) => {
+  const token = useAuthStore((s) => s.token);
+  return token ? children : <Navigate to="/login" replace />;
+};
 
 export const AppRoutes = () => (
   <Routes>
-    <Route element={<AppLayout />}>
+    <Route path="/login" element={<LoginPage />} />
+    <Route
+      element={
+        <Protected>
+          <AppLayout />
+        </Protected>
+      }
+    >
       <Route path="/" element={<DashboardPage />} />
       <Route path="/projects" element={<ProjectFormPage />} />
       <Route path="/technical-base" element={<TechnicalBasePage />} />

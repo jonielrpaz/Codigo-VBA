@@ -17,15 +17,17 @@ model User {
 }
 
 model Project {
-  id             String           @id @default(cuid())
+  id             String               @id @default(cuid())
   userId         String
   name           String
   client         String?
   technicalLead  String?
   company        String?
-  createdAt      DateTime         @default(now())
-  updatedAt      DateTime         @updatedAt
-  user           User             @relation(fields: [userId], references: [id])
+  date           DateTime?
+  notes          String?
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  user           User                 @relation(fields: [userId], references: [id])
   versions       ProjectVersion[]
   segments       Segment[]
   settings       CalculationSettings?
@@ -42,7 +44,7 @@ model ProjectVersion {
 }
 
 model Segment {
-  id                 String   @id @default(cuid())
+  id                 String            @id @default(cuid())
   projectId          String
   number             Int
   description        String
@@ -50,11 +52,19 @@ model Segment {
   phaseSectionMm2    Float
   neutralSectionMm2  Float?
   peSectionMm2       Float?
+  rOhmPerKm          Float
+  xOhmPerKm          Float
   materialId         String?
   insulationTypeId   String?
   protectiveDeviceId String?
-  createdAt          DateTime @default(now())
-  project            Project  @relation(fields: [projectId], references: [id])
+  notes              String?
+  createdAt          DateTime          @default(now())
+  project            Project           @relation(fields: [projectId], references: [id])
+  material           ConductorMaterial? @relation(fields: [materialId], references: [id])
+  insulationType     InsulationType?   @relation(fields: [insulationTypeId], references: [id])
+  protectiveDevice   ProtectiveDevice? @relation(fields: [protectiveDeviceId], references: [id])
+
+  @@unique([projectId, number])
 }
 
 model CalculationSettings {
@@ -67,34 +77,37 @@ model CalculationSettings {
   shortCircuitMode     String
   kappaCriteria        String
   defaultOperatingTime Float
+  safetyFactor         Float   @default(1)
   project              Project @relation(fields: [projectId], references: [id])
 }
 
 model ConductorMaterial {
-  id        String  @id @default(cuid())
-  name      String  @unique
+  id        String    @id @default(cuid())
+  name      String    @unique
   rho20     Float
   alpha     Float
   kFactor   Float
+  segments  Segment[]
 }
 
 model InsulationType {
-  id      String @id @default(cuid())
-  name    String @unique
-  maxTemp Float
+  id       String    @id @default(cuid())
+  name     String    @unique
+  maxTemp  Float
+  segments Segment[]
 }
 
 model ImpedanceReference {
-  id            String @id @default(cuid())
-  sectionMm2    Float
-  material      String
-  insulation    String
-  rOhmPerKm     Float
-  xOhmPerKm     Float
+  id         String @id @default(cuid())
+  sectionMm2 Float
+  material   String
+  insulation String
+  rOhmPerKm  Float
+  xOhmPerKm  Float
 }
 
 model ProtectiveDevice {
-  id                String  @id @default(cuid())
+  id                String    @id @default(cuid())
   manufacturer      String
   model             String
   curve             String
@@ -102,6 +115,9 @@ model ProtectiveDevice {
   icnA              Float
   magneticRangeMinA Float?
   magneticRangeMaxA Float?
+  segments          Segment[]
+
+  @@unique([manufacturer, model])
 }
 
 model FuseDevice {
@@ -135,5 +151,6 @@ model Report {
   generatedAt DateTime @default(now())
   htmlPath    String?
   pdfPath     String?
+  conclusion  String?
   project     Project  @relation(fields: [projectId], references: [id])
 }

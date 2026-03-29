@@ -1,23 +1,69 @@
 import { describe, expect, it } from 'vitest';
-import { calculateSegment } from './engine.js';
+import { calculateShortCircuitByCumulativeImpedance } from './engine.js';
 
-describe('calculateSegment', () => {
-  it('calcula curto e verificações', () => {
-    const result = calculateSegment({
-      lengthM: 20,
-      rKm: 0.727,
-      xKm: 0.08,
-      voltageLL: 380,
-      voltageFN: 220,
-      tSeconds: 0.2,
-      icn: 10_000,
-      magneticMin: 100,
-      magneticMax: 10_000,
-      kFactor: 115,
-      sectionMm2: 35
-    });
+describe('calculateShortCircuitByCumulativeImpedance', () => {
+  it('calcula resultados com impedância acumulada', () => {
+    const results = calculateShortCircuitByCumulativeImpedance(
+      [
+        {
+          id: 's1',
+          number: 1,
+          description: 'Alimentador',
+          lengthM: 10,
+          rOhmPerKm: 0.727,
+          xOhmPerKm: 0.08,
+          phaseSectionMm2: 35,
+          tSeconds: 0.2,
+          icnA: 10000,
+          magneticMinA: 100,
+          magneticMaxA: 10000,
+          kFactor: 115
+        },
+        {
+          id: 's2',
+          number: 2,
+          description: 'Carga',
+          lengthM: 20,
+          rOhmPerKm: 0.727,
+          xOhmPerKm: 0.08,
+          phaseSectionMm2: 35,
+          tSeconds: 0.2,
+          icnA: 10000,
+          magneticMinA: 100,
+          magneticMaxA: 10000,
+          kFactor: 115
+        }
+      ],
+      {
+        voltageLL: 380,
+        voltageFN: 220,
+        monoShortCircuitMode: 'phase-neutral'
+      }
+    );
 
-    expect(result.ik3).toBeGreaterThan(0);
-    expect(result.thermalOk).toBeTypeOf('boolean');
+    expect(results).toHaveLength(2);
+    expect(results[1].zAcc).toBeGreaterThan(results[0].zAcc);
+    expect(results[1].ik3).toBeLessThan(results[0].ik3);
+  });
+
+  it('valida tensão inválida', () => {
+    expect(() =>
+      calculateShortCircuitByCumulativeImpedance(
+        [
+          {
+            id: 's1',
+            number: 1,
+            description: 'A',
+            lengthM: 10,
+            rOhmPerKm: 0.7,
+            xOhmPerKm: 0.08,
+            phaseSectionMm2: 35,
+            tSeconds: 0.2,
+            kFactor: 115
+          }
+        ],
+        { voltageLL: 0, voltageFN: 220, monoShortCircuitMode: 'phase-neutral' }
+      )
+    ).toThrow();
   });
 });
